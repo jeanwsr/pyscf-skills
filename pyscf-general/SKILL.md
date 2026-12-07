@@ -178,19 +178,16 @@ pytest pyscf/scf/test/ -k "_high_cost"      # include expensive
 pytest pyscf/scf/test/test_rhf.py::KnownValues::test_init_guess_chk
 ```
 
-### `@test` subagent
-
-Use the `@test` subagent to run tests with automatic ruff linting:
-
-- `@test auto` — auto-discovers which tests to run based on `git diff`
-- `@test pyscf/scf/test/test_rhf.py -v` — specific test file
-- `@test pyscf/scf/test/ -v` — whole test directory
-
 ### Linting
 ```bash
 ruff check --config .ruff.toml pyscf
-flake8 pyscf   # test directories excluded
+flake8 --config .flake8 pyscf   # CI command; excludes test dirs
 ```
+
+- Run flake8 with repo config from the repo root (CI uses exactly this command).
+- Do NOT pass test files to flake8 explicitly: explicit paths bypass the
+  `exclude = test, ...` rule and flag pre-existing violations in tests. Lint
+  only changed non-test files, or use the repo-wide discovery command.
 
 ## Import Conventions
 
@@ -291,7 +288,7 @@ don't just read it. Suggested order:
 7. Check the template's commonly-missed code/science points: search for an existing implementation or constant table before accepting duplicate code; verify complex-valued paths get the bra/ket conjugation right; check for accidental side effects and scanner `reset`/cached-state handling; no leftover debugging code.
 8. Check tests/docs: a bug fix includes a regression test; tests assert meaningful behavior rather than merely exercising new code; a new feature has a runnable example and public-API docstrings; constants/tables cite sources and state units and transformations; performance-motivated complexity includes a benchmark.
 9. Check PR context: the description links related issues and discloses AI assistance.
-10. Lint changed files with both repo configs (`.ruff.toml` and `.flake8`; both exclude tests). Report pre-existing violations separately instead of flagging them as PR issues.
+10. Make sure Lint pass, but don't run locally if the ci lint has passed.
 11. State findings with severity, and label each as verified-by-test vs inferred-from-reading. If a claim fails on testing, report that.
 
 ## Common Pitfalls
